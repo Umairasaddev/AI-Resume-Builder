@@ -5,7 +5,7 @@ from pydantic import BaseModel
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
 
-# Environment variables load karein
+
 load_dotenv()
 
 app = FastAPI()
@@ -24,18 +24,20 @@ class JobData(BaseModel):
 
 @app.get("/")
 def read_root():
-    return {"message": "AI resume builder is running! and Khan built this whole"}
+    return {"message": "AI resume builder is running! and we did it"}
 
 @app.post("/analyze")
 def analyze_job(data: JobData):
     if not data.description.strip():
         raise HTTPException(status_code=400, detail="Job description cannot be empty.")
     
-    # 1. Env file se key uthayen agar wahan save hai
+   
     api_key = os.getenv("GEMINI_API_KEY")
     
-        
-    # Python code clean rakhne ke liye variables ko concatenate kiya
+    if not api_key:
+        api_key = "AQ.Ab8RN6Ji1Kfx5hBlpcxblJ3EK06Piuv5Ycl0gjqysAHg6Ib8Eg"
+           
+
     url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={api_key}"
 
     # Strictly instruct the AI model
@@ -46,7 +48,7 @@ def analyze_job(data: JobData):
         f"professional summary format with bullet points.\n\nJob Description:\n{data.description}"
     )
     
-    # Payload layout required by Google API
+   # The prompt for AI model as it is Expert Technical Recruiter and ATS Optimization Engine
     payload = {
         "contents": [
             {
@@ -58,7 +60,6 @@ def analyze_job(data: JobData):
     }
     
     try:
-        # Sending secure POST request to Google Servers
         response = requests.post(url, json=payload, headers={"Content-Type": "application/json"})
         response_data = response.json()
         
@@ -66,7 +67,7 @@ def analyze_job(data: JobData):
             error_msg = response_data.get("error", {}).get("message", "API Error")
             raise HTTPException(status_code=response.status_code, detail=error_msg)
             
-        # Safely extract text from Gemini response structure
+      
         ai_analysis = response_data['candidates'][0]['content']['parts'][0]['text']
         
         return {

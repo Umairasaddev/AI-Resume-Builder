@@ -52,6 +52,7 @@ function App() {
             rows="8"
             style={{ 
               width: '100%', 
+              
               padding: '12px', 
               borderRadius: '6px', 
               border: '1px solid #cbd5e1', 
